@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixed Layout Certificate</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Arial', sans-serif; display: flex; flex-direction: column; align-items: center; background: #ddd; padding: 20px; }
+        .controls { margin-bottom: 20px; padding: 15px; background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; margin-right: 5px; }
+        button { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; background: #1a2a44; color: white; }
+
+        /* Certificate Container - Landscape Ratio */
+        #certificate-area {
+            width: 842px; 
+            height: 595px;
+            background-color: white;
+            position: relative;
+            overflow: hidden; /* Corners veliya varathu */
+            box-sizing: border-box;
+        }
+
+        /* 1. Background Layer (Shapes) - Z-Index: 1 */
+        .shape { position: absolute; z-index: 1; pointer-events: none; }
+        .tr-dark { top: 0; right: 0; width: 180px; height: 180px; background: #1a2a44; clip-path: polygon(100% 0, 100% 100%, 30% 0); }
+        .tr-light { top: 0; right: 0; width: 230px; height: 210px; background: #6d819c; clip-path: polygon(100% 0, 100% 100%, 50% 0); opacity: 0.6; z-index: 0; }
+        .bl-dark { bottom: 0; left: 0; width: 180px; height: 180px; background: #1a2a44; clip-path: polygon(0 0, 0 100%, 75% 100%); }
+        .bl-light { bottom: 0; left: 0; width: 230px; height: 210px; background: #4a5d7d; clip-path: polygon(0 0, 0 100%, 100% 100%); opacity: 0.5; z-index: 0; }
+
+        /* 2. Border Layer - Z-Index: 2 (Above Shapes) */
+        .border-container {
+            position: absolute;
+            top: 25px; left: 25px; right: 25px; bottom: 25px;
+            border: 1px solid #1a2a44;
+            z-index: 2;
+            pointer-events: none;
+        }
+        .inner-line {
+            position: absolute;
+            top: 5px; left: 5px; right: 5px; bottom: 5px;
+            border: 1px solid #1a2a44;
+        }
+
+        /* 3. Content Layer - Z-Index: 3 (Top-most) */
+        .content {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            padding: 60px;
+            color: #333;
+        }
+
+        .header { font-size: 13px; line-height: 1.4; margin-bottom: 30px; color: #444; }
+        h1 { font-size: 40px; color: #4a628a; margin: 10px 0 35px 0; font-weight: bold; letter-spacing: 1px; }
+        .main-p { font-size: 16px; line-height: 2; margin: 0 80px; }
+        .bold-val { font-weight: bold; color: #000; border-bottom: 1px solid transparent; }
+
+        .sigs { display: flex; justify-content: space-around; margin-top: 60px; }
+        .sig-box { width: 180px; border-top: 1px solid #333; padding-top: 10px; font-size: 13px; }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <input type="text" id="nameIn" placeholder="Name">
+        <input type="text" id="dateIn" placeholder="Date">
+        <button onclick="update()">Update</button>
+        <button style="background: #27ae60;" onclick="download()">Download PDF</button>
+    </div>
+
+    <div id="certificate-area">
+        <div class="shape tr-dark"></div>
+        <div class="shape tr-light"></div>
+        <div class="shape bl-dark"></div>
+        <div class="shape bl-light"></div>
+
+        <div class="border-container">
+            <div class="inner-line"></div>
+        </div>
+
+        <div class="content">
+            <div class="header">
+                JDK Institute of California<br>
+                4510 Midway Street, Sacramento, California<br>
+                670 - 784 - 531 | conferencecert@gmail.com
+            </div>
+
+            <h1>CERTIFICATE OF ATTENDANCE</h1>
+
+            <p class="main-p">
+                This certificate is awarded to <span class="bold-val" id="disp-name">JOHN HILL</span> for attending the<br>
+                <span class="bold-val">MULTI MEDIA MARKETING CONFERENCE</span> organized by<br>
+                <span class="bold-val">JDK INSTITUTE</span> on <span class="bold-val" id="disp-date">MARCH 19, 2019</span> at <span class="bold-val">SACRAMENTO</span><br>
+                <span class="bold-val">CALIFORNIA TRAINING CENTER</span>
+            </p>
+
+            <p style="margin-top: 40px; font-style: italic;">This activity was awarded by:</p>
+
+            <div class="sigs">
+                <div class="sig-box">
+                    <div class="bold-val">JASPHER PETERS</div>
+                    <div>Chairman Coordinator</div>
+                </div>
+                <div class="sig-box">
+                    <div class="bold-val">JENNY WOODRUFF</div>
+                    <div>Certified Instructor</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function update() {
+            const n = document.getElementById('nameIn').value;
+            const d = document.getElementById('dateIn').value;
+            if(n) document.getElementById('disp-name').innerText = n.toUpperCase();
+            if(d) document.getElementById('disp-date').innerText = d.toUpperCase();
+        }
+
+        function download() {
+            const element = document.getElementById('certificate-area');
+            const name = document.getElementById('disp-name').innerText;
+            
+            const opt = {
+                margin: 0,
+                filename: `Certificate_${name}.pdf`,
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { 
+                    scale: 3, 
+                    useCORS: true,
+                    letterRendering: true,
+                    scrollY: 0,
+                    scrollX: 0
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
